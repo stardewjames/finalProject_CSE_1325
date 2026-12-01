@@ -1,8 +1,12 @@
 package car;
+import java.time.Year;
+import java.time.DateTimeException;
 
 public class Car {
-	public static final int MIN_YEAR = 1900;
-	public static final int MAX_YEAR = 2100;
+	// The first modern car was invented in 1886.
+	public static final int MIN_YEAR = 1886;
+	public static final int FALLBACK_MAX_YEAR = 2100;
+	public static final int MAX_YEAR = computeMaxYear();
 	
 	private Make make;
 	private Type type;
@@ -11,6 +15,22 @@ public class Car {
 	private int mileage;
 	private VehicleStatus status;
 	
+	// Next year + 2 to allow for new models to be added before they are released.
+	// Most dealerships hold around two months of stock & around six months ahead
+	// of time for new models, so this should account for all current and upcoming models.
+	// Falls back to 2100 if the clock can't be read or is set before 2026.
+	private static int computeMaxYear() {
+		try {
+			int thisYear = Year.now().getValue();
+			if (thisYear >= 2026) {
+				return thisYear + 2;
+			}
+		} catch (DateTimeException e) {
+			// clock unreadable: use the backup below
+		}
+		return FALLBACK_MAX_YEAR;
+	}
+
 	public Car(Make aMake, Type aType, int aYear, double aPrice, int aMileage, VehicleStatus aStatus) {
 		this.setMake(aMake);
 		this.setType(aType);
